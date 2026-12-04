@@ -54,10 +54,10 @@ return new THREE.Vector3(nx, ny, nz)
 
 scene.addEventListener("loaded", () => {
 
-// Mejora el brillo y evita que las texturas .glb se vean apagadas
+// Punto intermedio para evitar zonas quemadas sin perder detalle
 if (scene.renderer) {
     scene.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    scene.renderer.toneMappingExposure = 1.35
+    scene.renderer.toneMappingExposure = 1.05
 }
 
 const hammer = new Hammer(scene.canvas)
@@ -139,10 +139,10 @@ arjs="sourceType: webcam; debugUIEnabled: false;"
 </a-assets>
 
 <!-- LUCES -->
-<a-entity light="type: ambient; intensity: 1.2; color: #ffffff"></a-entity>
-<a-entity light="type: hemisphere; intensity: 1.6; color: #ffffff; groundColor: #cccccc"></a-entity>
-<a-entity light="type: directional; intensity: 1.1; color: #ffffff" position="2 4 3"></a-entity>
-<a-entity light="type: directional; intensity: 0.7; color: #ffffff" position="-2 -2 2"></a-entity>
+<a-entity light="type: ambient; intensity: 0.75; color: #ffffff"></a-entity>
+<a-entity light="type: hemisphere; intensity: 0.95; color: #ffffff; groundColor: #888888"></a-entity>
+<a-entity light="type: directional; intensity: 0.65; color: #ffffff" position="2 4 3"></a-entity>
+<a-entity light="type: directional; intensity: 0.3; color: #ffffff" position="-2 -2 2"></a-entity>
 
 <a-marker type="pattern" url="./pattern-qr-code-peso.patt">
 
