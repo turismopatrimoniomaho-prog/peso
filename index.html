@@ -54,6 +54,12 @@ return new THREE.Vector3(nx, ny, nz)
 
 scene.addEventListener("loaded", () => {
 
+// Mejora el brillo y evita que las texturas .glb se vean apagadas
+if (scene.renderer) {
+    scene.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    scene.renderer.toneMappingExposure = 1.35
+}
+
 const hammer = new Hammer(scene.canvas)
 
 hammer.get('pan').set({ direction: Hammer.DIRECTION_ALL })
@@ -124,7 +130,7 @@ z: currentScale
 <a-scene
 embedded
 vr-mode-ui="enabled:false"
-renderer="logarithmicDepthBuffer: true;"
+renderer="logarithmicDepthBuffer: true; colorManagement: true;"
 arjs="sourceType: webcam; debugUIEnabled: false;"
 >
 
@@ -133,9 +139,10 @@ arjs="sourceType: webcam; debugUIEnabled: false;"
 </a-assets>
 
 <!-- LUCES -->
-<a-entity light="type: ambient; intensity: 0.6"></a-entity>
-<a-entity light="type: hemisphere; intensity: 1; groundColor: #444"></a-entity>
-<a-entity light="type: directional; intensity: 0.4" position="2 4 2"></a-entity>
+<a-entity light="type: ambient; intensity: 1.2; color: #ffffff"></a-entity>
+<a-entity light="type: hemisphere; intensity: 1.6; color: #ffffff; groundColor: #cccccc"></a-entity>
+<a-entity light="type: directional; intensity: 1.1; color: #ffffff" position="2 4 3"></a-entity>
+<a-entity light="type: directional; intensity: 0.7; color: #ffffff" position="-2 -2 2"></a-entity>
 
 <a-marker type="pattern" url="./pattern-qr-code-peso.patt">
 
