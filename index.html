@@ -56,7 +56,7 @@ scene.addEventListener("loaded", () => {
 
 if (scene.renderer) {
     scene.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    scene.renderer.toneMappingExposure = 0.98
+    scene.renderer.toneMappingExposure = 0.92
 }
 
 const hammer = new Hammer(scene.canvas)
@@ -120,7 +120,7 @@ z: currentScale
 
 })
 
-// Suaviza reflejos/brillo en zonas que reciben luz directa sin oscurecer el resto
+// Atenúa reflejos y exceso de luz en caras orientadas hacia arriba
 AFRAME.registerComponent('balance-material', {
   init: function () {
     this.el.addEventListener('model-loaded', () => {
@@ -130,8 +130,38 @@ AFRAME.registerComponent('balance-material', {
         if (node.isMesh && node.material) {
           const mats = Array.isArray(node.material) ? node.material : [node.material];
           mats.forEach((mat) => {
-            if ('envMapIntensity' in mat) mat.envMapIntensity = 0.5;
-            if ('roughness' in mat && mat.roughness < 0.75) mat.roughness = 0.75;
+            if ('envMapIntensity' in mat) mat.envMapIntensity = 0.35;
+            if ('roughness' in mat && mat.roughness < 0.85) mat.roughness = 0.85;
+
+            const prevOnBeforeCompile = mat.onBeforeCompile;
+            mat.onBeforeCompile = (shader, renderer) => {
+              if (prevOnBeforeCompile) prevOnBeforeCompile(shader, renderer);
+              shader.vertexShader = shader.vertexShader
+                .replace(
+                  '#include <common>',
+                  `#include <common>
+                   varying vec3 vWorldNormalTop;`
+                )
+                .replace(
+                  '#include <worldpos_vertex>',
+                  `#include <worldpos_vertex>
+                   vWorldNormalTop = normalize(mat3(modelMatrix) * objectNormal);`
+                );
+
+              shader.fragmentShader = shader.fragmentShader
+                .replace(
+                  '#include <common>',
+                  `#include <common>
+                   varying vec3 vWorldNormalTop;`
+                )
+                .replace(
+                  '#include <dithering_fragment>',
+                  `float topMask = smoothstep(0.35, 0.9, vWorldNormalTop.y);
+                   gl_FragColor.rgb *= mix(1.0, 0.68, topMask);
+                   #include <dithering_fragment>`
+                );
+            };
+            mat.customProgramCacheKey = () => 'top-face-balance-v1';
             mat.needsUpdate = true;
           });
         }
@@ -158,9 +188,9 @@ arjs="sourceType: webcam; debugUIEnabled: false;"
 </a-assets>
 
 <!-- LUCES -->
-<a-entity light="type: ambient; intensity: 0.75; color: #ffffff"></a-entity>
-<a-entity light="type: hemisphere; intensity: 0.85; color: #e8e8e8; groundColor: #888888"></a-entity>
-<a-entity light="type: directional; intensity: 0.35; color: #ffffff" position="2 4 3"></a-entity>
+<a-entity light="type: ambient; intensity: 0.7; color: #ffffff"></a-entity>
+<a-entity light="type: hemisphere; intensity: 0.75; color: #dddddd; groundColor: #888888"></a-entity>
+<a-entity light="type: directional; intensity: 0.2; color: #ffffff" position="2 4 3"></a-entity>
 <a-entity light="type: directional; intensity: 0.3; color: #ffffff" position="-2 -2 2"></a-entity>
 
 <a-marker type="pattern" url="./pattern-qr-code-peso.patt">
